@@ -69,7 +69,8 @@ h4:first-of-type{margin-top:4px}
 .hv{font-size:56px;font-weight:700;line-height:1.05;letter-spacing:-1px}
 .hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .hs b{display:block;font-size:18px}.hs span{font-size:12px;color:var(--mut)}
-.qa{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.qa button{flex-direction:row!important;justify-content:center;gap:8px!important;padding:12px 6px!important;font-size:14px!important}.qa button b{font-size:22px!important}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
 .qa button b{font-size:26px;font-weight:400;line-height:1}
 .qa button:active{transform:scale(.96)}
@@ -220,13 +221,13 @@ const C={blue:'#3987e5',orange:'#d95926',aqua:'#199e70',yellow:'#c98500',gray:'#
 // Стандарт мақсадлар (ммоль/л): ADA тавсияси — овқатдан олдин 4.4–7.2, овқатдан кейин энг юқори <10.0
 const DEF_TG={fast:[4.4,7.2],pre:[4.4,7.2],p30:[3.9,10],p60:[3.9,10],p120:[3.9,10],p180:[3.9,7.8],spre:[3.9,10],spost:[3.9,10],bed:[4.4,10],other:[3.9,10]};
 
-function defSet(){return{unit:'mmol',src:'meter',remind:[30,60,180],tg:JSON.parse(JSON.stringify(DEF_TG)),low:3.9,vhigh:13.9,kcalGoal:0,weight:0,notif:true,sound:true,vibrate:true,fullAlert:true,dori:true,lastSport:'run',fastTime:'07:00',lastBackup:0,walkTarget:5.6}}
+function defSet(){return{unit:'mmol',src:'meter',remind:[30,60,180],tg:JSON.parse(JSON.stringify(DEF_TG)),low:3.9,vhigh:13.9,kcalGoal:0,weight:0,notif:true,sound:true,vibrate:true,fullAlert:true,dori:true,lastSport:'run',fastTime:'07:00',lastBackup:0,walkTarget:5.6,wGoal:0.3}}
 const FUNITS=['дона','порция','коса','бўлак','стакан','қошиқ','100 г'],HALF=['порция','коса','стакан','100 г'];
 // Бошланғич рўйхат (1 дона/порция учун: ккал, углевод г, шакар г) — тахминий, фойдаланувчи ўзгартиради
 const DEF_FOODS=[['Тухум (қайнатилган)','дона',75,0.5,0.5],['Товуқ оёқчаси','дона',160,0,0],['Нон (1/4 та)','бўлак',190,37,2],['Палов','порция',600,65,3],['Мастава','коса',320,35,4],['Шўрва','коса',300,15,3],['Лағмон','порция',550,70,5],['Манти','дона',90,9,0.5],['Сомса','дона',300,28,1],['Олма','дона',80,21,16],['Чой (шакарсиз)','стакан',2,0,0],['Шакар','қошиқ',20,5,5]];
-function def(){return{v:1,readings:[],meals:[],sports:[],meds:[],tpl:[],medList:[],rem:[],burn:{},foods:DEF_FOODS.map((a,i)=>({id:'f'+i,name:a[0],unit:a[1],kcal:a[2],carbs:a[3],sugar:a[4],n:0})),settings:defSet()}}
+function def(){return{v:1,readings:[],meals:[],sports:[],meds:[],tpl:[],medList:[],rem:[],weights:[],burn:{},foods:DEF_FOODS.map((a,i)=>({id:'f'+i,name:a[0],unit:a[1],kcal:a[2],carbs:a[3],sugar:a[4],n:0})),settings:defSet()}}
 function norm(d){const b=def(),o={...b,...d};o.settings={...b.settings,...(d.settings||{})};o.settings.tg={...b.settings.tg,...((d.settings||{}).tg||{})};
-  ['readings','meals','sports','meds','tpl','medList','rem','foods'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['readings','meals','sports','meds','tpl','medList','rem','foods','weights'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   if(!Array.isArray(o.settings.remind))o.settings.remind=[30,60,180];
   if(!o.burn||typeof o.burn!=='object'||Array.isArray(o.burn))o.burn={};
   o.rem=o.rem.filter(r=>!r.done&&Date.now()-r.due<DAY);return o}
@@ -476,13 +477,38 @@ function sportRow(x){const rs=S.readings.filter(r=>r.sportId===x.id),a=rs.find(i
   return`<div class="ml" onclick="openSport('${x.id}')"><div class="row"><b>${sp.i} ${sp.n} · ${hm(x.ts)}</b><span class="sp"></span><span class="mut">${[x.dur?x.dur+' дақ':'',x.kcal?fk(x.kcal)+' ккал':''].filter(Boolean).join(' · ')}</span></div>
   ${a||b?`<div class="cvs">${cell('Олдин',a)}${cell('Кейин',b)}${a&&b?`<div class="cv"><span>Фарқи</span><b>${fd(b.v-a.v)}</b></div>`:''}</div>`:''}${x.note?`<div class="mut">${esc(x.note)}</div>`:''}</div>`}
 function entries(s,e){const L=[];inR(S.readings,s,e).forEach(o=>L.push({ts:o.ts,k:'r',o}));inR(S.meals,s,e).forEach(o=>L.push({ts:o.ts,k:'m',o}));
-  inR(S.sports,s,e).forEach(o=>L.push({ts:o.ts,k:'s',o}));medEvents(s,e).forEach(o=>L.push({ts:o.ts,k:'d',o}));return L.sort((a,b)=>a.ts-b.ts)}
+  inR(S.sports,s,e).forEach(o=>L.push({ts:o.ts,k:'s',o}));medEvents(s,e).forEach(o=>L.push({ts:o.ts,k:'d',o}));inR(S.weights,s,e).forEach(o=>L.push({ts:o.ts,k:'w',o}));return L.sort((a,b)=>a.ts-b.ts)}
 function itemHtml(it){const o=it.o;
   if(it.k==='r'){const s=st(o.v,o.tag);return`<div class="it" onclick="openReading('${o.id}')"><span class="t">${hm(o.ts)}</span><span class="i">🩸</span><div class="sp"><b>${fv(o.v)}</b> <span class="mut">${U()} · ${TAGS[o.tag].n}${o.sp?' · 🏃 спортдан '+(o.sp==='pre'?'олдин':'кейин'):''}${o.src==='cgm'?' · сенсор':''}</span>${o.note?`<div class="mut">${esc(o.note)}</div>`:''}</div>${stTag(s)}</div>`}
   if(it.k==='m')return`<div class="it" onclick="openMeal('${o.id}')"><span class="t">${hm(o.ts)}</span><span class="i">${MEALT[o.type].i}</span><div class="sp"><b>${MEALT[o.type].n}</b> <span class="mut">${esc(o.name||'')}</span>${o.unusual?' <span class="tag warn">⚡ Ноодатий</span>':''}</div><span class="mut">${o.kcal?fk(o.kcal)+' ккал':''}</span></div>`;
+  if(it.k==='w')return`<div class="it" onclick="openWeight('${o.id}')"><span class="t">${hm(o.ts)}</span><span class="i">⚖️</span><div class="sp"><b>${r1(o.kg)} кг</b> <span class="mut">вазн${o.note?' · '+esc(o.note):''}</span></div></div>`;
   if(it.k==='s'){const sp=SPORTS[o.type]||SPORTS.other;return`<div class="it" onclick="openSport('${o.id}')"><span class="t">${hm(o.ts)}</span><span class="i">${sp.i}</span><div class="sp"><b>${sp.n}</b> <span class="mut">${o.dur?o.dur+' дақ':''}</span></div><span class="mut">${o.kcal?'−'+fk(o.kcal)+' ккал':''}</span></div>`}
   return`<div class="it" ${o.src==='own'?`onclick="openMed('${o.id}')"`:'style="cursor:default"'}><span class="t">${hm(o.ts)}</span><span class="i">💊</span><div class="sp"><b>${esc(o.name)}</b> <span class="mut">${esc(o.dose||'')}${o.src==='dori'?' · «Дори вақти»дан':''}</span></div></div>`}
 const kc=(l,v)=>`<div><div class="mut" style="font-size:12px">${l}</div><div class="kv">${v}</div></div>`;
+const wSorted=()=>S.weights.slice().sort((a,b)=>a.ts-b.ts);
+function wAvg(s,e){const w=inR(S.weights,s,e).map(x=>x.kg);return w.length?mean(w):null}
+function weightCard(s,e,today){const all=wSorted(),W=all.filter(x=>x.ts>=s&&x.ts<e),last=all[all.length-1],g=S.settings.wGoal||0;
+  if(!all.length)return today?`<div class="card"><h3>⚖️ Вазн</h3><div class="mut">Ҳафтада 2–3 марта эрталаб наҳорга тортилиб, киритиб боринг — вазн ўзгаришини кўрасиз.</div><button class="lnk" onclick="openWeight()">＋ Вазнни киритиш</button></div>`:'';
+  if(!today&&!W.length)return'';const now=Date.now(),a7=wAvg(addD(now,-7),now+MIN),p7=wAvg(addD(now,-14),addD(now,-7));
+  let h=`<div class="card"><h3>⚖️ Вазн</h3>`;
+  if(today){h+=`<div class="row" style="align-items:baseline;gap:8px"><span class="big">${r1(last.kg)}</span><span class="mut">кг · ${ago(last.ts)}</span></div>`;
+    if(a7!=null&&p7!=null){const d=a7-p7;h+=`<div style="margin-top:6px;font-size:14px">Ҳафталик ўзгариш: <b>${d>=0?'+':'−'}${Math.abs(r1(d*10)/10).toFixed(2)} кг</b> <span class="mut">(мақсад ${g>=0?'+':''}${g} кг)</span></div><div class="mut" style="font-size:13px">${wJudge(d,g)}</div>`}
+    else h+=`<div class="mut" style="font-size:13px;margin-top:4px">Ҳафталик ўзгариш 2 ҳафталик маълумотдан кейин кўринади.</div>`}
+  else if(W.length>=2){const d=W[W.length-1].kg-W[0].kg,wk=(W[W.length-1].ts-W[0].ts)/(7*DAY);h+=`<div class="g3 kc">${kc('Бошида',r1(W[0].kg))}${kc('Охирида',r1(W[W.length-1].kg))}${kc('Ўзгариш',(d>=0?'+':'−')+Math.abs(d).toFixed(1)+' кг')}</div>${wk>=0.9?`<div class="mut" style="font-size:13px;margin-top:6px">Ҳафтасига ўртача ${d/wk>=0?'+':'−'}${Math.abs(d/wk).toFixed(2)} кг · ${wJudge(d/wk,g)}</div>`:''}`}
+  else h+=`<div class="mut">Бу даврда 1 марта тортилгансиз: ${r1(W[0].kg)} кг.</div>`;
+  const P=(today?all.filter(x=>x.ts>=s):W);if(P.length>=2){const ys=P.map(x=>x.kg),lo=Math.min(...ys),hi=Math.max(...ys);
+    h+=lineChart({x:{min:P[0].ts-HOUR*6,max:P[P.length-1].ts+HOUR*6,ticks:[{v:P[0].ts,l:shortD(P[0].ts)},{v:P[P.length-1].ts,l:shortD(P[P.length-1].ts)}]},series:[{color:C.blue,pts:P.map(x=>({x:x.ts,y:x.kg,tip:`${dLong(x.ts)}\n${r1(x.kg)} кг`}))}],h:150})}
+  return h+`<button class="lnk" onclick="openWeight()">＋ Вазнни киритиш</button></div>`}
+function wJudge(d,g){if(g>0)return d<g*0.5?'⬇️ Мақсаддан секин — овқатни ~150 ккал кўпайтиринг':d>g*1.6?'⬆️ Тез ортяпти — ~150 ккал камайтиринг':'✅ Мақсадга мос';if(g<0)return d>g*0.5?'Мақсаддан секин':d<g*1.6?'Тез тушяпти':'✅ Мақсадга мос';return Math.abs(d)<=0.2?'✅ Барқарор':d>0?'⬆️ Ортяпти':'⬇️ Камаяпти'}
+function openWeight(id){const x=id?S.weights.find(w=>w.id===id):null;F={k:'w',id:x?x.id:null};const lw=wSorted().pop();
+  openSheet(`<h2>⚖️ Вазн</h2><div class="mut" style="font-size:13px">Аниқ бўлиши учун эрталаб, наҳорга, ҳожатдан кейин тортилинг.</div>
+  <div class="vin"><input id="w_kg" inputmode="decimal" placeholder="${lw?r1(lw.kg):'80.0'}" value="${x?r1(x.kg):''}" onkeydown="if(event.key==='Enter')saveWeight()"><span>кг</span></div>
+  <label>Вақти</label><input type="datetime-local" id="f_ts" value="${tsIn(x?x.ts:Date.now())}">
+  <label>Изоҳ (ихтиёрий)</label><input id="w_note" value="${esc(x&&x.note||'')}">
+  ${btns('saveWeight',x?'delWeight':'')}`);setTimeout(()=>{const i=$('#w_kg');if(i&&sheetOpen)i.focus()},300)}
+function saveWeight(){const kg=num($('#w_kg').value);if(!isFinite(kg)||kg<30||kg>250)return toast('Вазнни тўғри киритинг');const o={id:F.id||uid(),ts:tsOut(),kg:Math.round(kg*10)/10,note:$('#w_note').value.trim()};
+  if(F.id){const i=S.weights.findIndex(w=>w.id===F.id);if(i>=0)S.weights[i]=o}else S.weights.push(o);const lw=wSorted().pop();if(lw)S.settings.weight=lw.kg;save();closeSheet();render();toast('✅ '+o.kg+' кг сақланди')}
+function delWeight(){if(!confirm('Ўчирилсинми?'))return;S.weights=S.weights.filter(w=>w.id!==F.id);save();closeSheet();render()}
 function kcalCard(A){const k=dk(A.s),b=S.burn[k],isT=sod(Date.now())===A.s,goal=S.settings.kcalGoal,carbs=r1(sum(A.M.map(m=>m.carbs||0))),sug=r1(sum(A.M.map(m=>m.sugar||0)));
   if(!A.M.length&&!A.SP.length&&!b&&!isT)return'';let h='<div class="card"><h3>🔥 Калория (ккал)</h3>';
   if(b){const bal=A.kIn-b;h+=`<div class="g3 kc">${kc('Истеъмол',fk(A.kIn))}${kc('Кунлик сарф',fk(b))}${kc('Баланс',sgn(bal))}</div><div class="mut" style="font-size:13px;margin-top:6px">${balTxt(bal)}${isT?' (кун ҳали тугамаган)':''}${A.kOut?'<br>Шундан спорт: '+fk(A.kOut)+' ккал':''}</div>`}
@@ -515,13 +541,13 @@ function vToday(){const now=Date.now(),t0=sod(now),t1=addD(t0,1),A=stats(t0,t1),
     ${A.n?`<div class="hs"><div><b>${fv(A.avg)}</b><span>бугун ўртача</span></div><div><b>${A.n}</b><span>ўлчов</span></div><div><b>${A.tir!=null?Math.round(A.tir)+'%':'—'}</b><span>мақсадда</span></div></div>`:''}</div>`}
   if(last&&now-last.ts<40*MIN&&['p30','p60','pre','fast'].includes(last.tag)&&!last.sp&&!S.sports.some(x=>x.ts>=last.ts-5*MIN)&&st(last.v,last.tag)!=='low')h+=`<div class="alert i">${walkRecHtml(last.v)}<div style="margin-top:8px"><button class="btn sm" onclick="openSport()">🏃 Юришни киритиш</button></div></div>`;
   const P=allPend(now);if(P.length)h+=pendCard(P);
-  h+=`<div class="qa"><button onclick="openReading()"><b>🩸</b>Қанд</button><button onclick="openMeal()"><b>🍽</b>Овқат</button><button onclick="openSport()"><b>🏃</b>Спорт</button><button onclick="openMed()"><b>💊</b>Дори</button><button onclick="openBurn(sod(Date.now()))"><b>🔥</b>Сарф</button></div>`;
+  h+=`<div class="qa"><button onclick="openReading()"><b>🩸</b>Қанд</button><button onclick="openMeal()"><b>🍽</b>Овқат</button><button onclick="openSport()"><b>🏃</b>Спорт</button><button onclick="openMed()"><b>💊</b>Дори</button><button onclick="openBurn(sod(Date.now()))"><b>🔥</b>Сарф</button><button onclick="openWeight()"><b>⚖️</b>Вазн</button></div>`;
   if(!S.readings.length&&!S.meals.length)h+=`<div class="card"><h3>👋 Қандай ишлатилади?</h3><ol class="guide">
     <li><b>Эрталаб наҳорда</b> қандни ўлчаб, «🩸 Қанд» тугмаси орқали киритинг.</li>
     <li><b>Овқатланаётганда</b> «🍽 Овқат»ни босинг: нима еганингиз, калорияси, одатий ёки ноодатий эканини белгиланг. Илова 30 дақиқа, 1 соат ва 3 соатдан кейин ўлчашни эслатади.</li>
     <li><b>Спорт</b> қилсангиз, давомийлиги ва сарфланган калорияни киритинг (фитнес браслет ёки соатингиздаги рақам).</li>
     <li><b>«📊 Таҳлил»</b> бўлимида кунлик, ҳафталик ва ойлик натижаларни, ўзгаришлар ва хулосаларни кўрасиз.</li></ol></div>`;
-  h+=kcalCard(A);
+  h+=kcalCard(A)+weightCard(addD(sod(now),-29),addD(sod(now),1),true);
   if(A.n)h+=`<div class="card"><h3>📈 Бугунги қанд</h3>${dayChart(t0,t1)}</div>`;
   if(A.M.length)h+=`<div class="card"><h3>🍽 Овқатлар таъсири</h3>${A.M.slice().sort((a,b)=>a.ts-b.ts).map(mealRow).join('')}</div>`;
   if(A.SP.length)h+=`<div class="card"><h3>🏃 Спорт</h3>${A.SP.slice().sort((a,b)=>a.ts-b.ts).map(sportRow).join('')}</div>`;
@@ -534,8 +560,8 @@ function pendCard(P){const g={};P.forEach(p=>{const k=p.kind==='slot'?p.m.id:'re
   return h+'</div>'}
 
 /* ================= Журнал ================= */
-function vLog(){const f=UI.logF;let h=`<div class="chips" style="margin-bottom:12px">${[['all','Ҳаммаси'],['r','🩸 Қанд'],['m','🍽 Овқат'],['s','🏃 Спорт'],['d','💊 Дори']].map(([k,n])=>`<button class="chip${f===k?' on':''}" onclick="UI.logF='${k}';UI.logDays=14;render()">${n}</button>`).join('')}</div>`;
-  const first=Math.min(Date.now(),...[...S.readings,...S.meals,...S.sports,...S.meds].map(x=>x.ts));
+function vLog(){const f=UI.logF;let h=`<div class="chips" style="margin-bottom:12px">${[['all','Ҳаммаси'],['r','🩸 Қанд'],['m','🍽 Овқат'],['s','🏃 Спорт'],['d','💊 Дори'],['w','⚖️ Вазн']].map(([k,n])=>`<button class="chip${f===k?' on':''}" onclick="UI.logF='${k}';UI.logDays=14;render()">${n}</button>`).join('')}</div>`;
+  const first=Math.min(Date.now(),...[...S.readings,...S.meals,...S.sports,...S.meds,...S.weights].map(x=>x.ts));
   const all=entries(sod(first)-60*DAY,addD(sod(Date.now()),2)).filter(it=>f==='all'||it.k===f);
   if(!all.length)return h+'<div class="card empty"><b>📖</b>Ҳали ёзув йўқ.</div>';
   const by={};all.forEach(it=>{(by[dk(it.ts)]=by[dk(it.ts)]||[]).push(it)});const keys=Object.keys(by).sort().reverse();
@@ -556,7 +582,7 @@ function vStats(){const[s,e]=rangeOf(UI.sm,UI.sa),[ps,pe]=prevOf(UI.sm,s),cur=s<
   let h=`<div class="seg">${[['day','Кунлик'],['week','Ҳафталик'],['month','Ойлик']].map(([k,n])=>`<button class="${UI.sm===k?'on':''}" onclick="UI.sm='${k}';render()">${n}</button>`).join('')}</div>
   <div class="pnav"><button class="btn" onclick="shiftP(-1)" aria-label="Олдинги">‹</button><div class="sp"><b>${pLabel(UI.sm,s,e)}</b>${cur?'':`<div><button class="lnk" style="padding:2px 0" onclick="UI.sa=Date.now();render()">Бугунга қайтиш</button></div>`}</div><button class="btn" onclick="shiftP(1)" ${e>Date.now()?'disabled':''} aria-label="Кейинги">›</button></div>`;
   const A=stats(s,e),B=stats(ps,pe);
-  if(!A.n&&!A.M.length&&!A.SP.length)return h+'<div class="card empty"><b>📊</b>Бу даврда маълумот йўқ.</div>';
+  if(!A.n&&!A.M.length&&!A.SP.length)return h+(inR(S.weights,s,e).length?weightCard(s,e):'<div class="card empty"><b>📊</b>Бу даврда маълумот йўқ.</div>');
   h+=tilesHtml(A,B)+insightsHtml(A,B);
   if(UI.sm==='day')h+=dayDetail(A);else if(UI.sm==='week')h+=weekDetail(A,B);else h+=monthDetail(A,B);
   return h+`<button class="btn full" style="margin-bottom:12px" onclick="shareReport()">📤 Ҳисоботни улашиш (Telegram ва б.)</button>`}
@@ -604,8 +630,8 @@ function dayDetail(A){let h=kcalCard(A);
   if(A.M.length)h+=`<div class="card"><h3>🍽 Овқатлар таъсири</h3>${A.M.slice().sort((a,b)=>a.ts-b.ts).map(mealRow).join('')}</div>`;
   if(A.SP.length)h+=`<div class="card"><h3>🏃 Спорт</h3>${A.SP.slice().sort((a,b)=>a.ts-b.ts).map(sportRow).join('')}</div>`;
   const L=entries(A.s,A.e);if(L.length)h+=`<div class="card"><h3>📝 Ёзувлар</h3>${L.map(itemHtml).join('')}</div>`;return h}
-function weekDetail(A,B){return`<div class="card"><h3>📈 Кунлар бўйича</h3>${daysChart(A)}</div>`+kcalBars(A)+curveCard(A,B,'Бу ҳафта','Ўтган ҳафта')+slotTable(A,B)+compareCard(A)+foodCard(A)+scatterCard(A)}
-function monthDetail(A,B){return calCard(A)+`<div class="card"><h3>📈 Ой давомида ўзгариш</h3>${monthTrend(A)}</div>`+curveCard(A,B,'Бу ой','Ўтган ой')+kcalBars(A)+weeksTable(A)+slotTable(A,B)+trend12()+compareCard(A)+foodCard(A)+scatterCard(A)}
+function weekDetail(A,B){return`<div class="card"><h3>📈 Кунлар бўйича</h3>${daysChart(A)}</div>`+kcalBars(A)+weightCard(A.s,A.e)+curveCard(A,B,'Бу ҳафта','Ўтган ҳафта')+slotTable(A,B)+compareCard(A)+foodCard(A)+scatterCard(A)}
+function monthDetail(A,B){return calCard(A)+`<div class="card"><h3>📈 Ой давомида ўзгариш</h3>${monthTrend(A)}</div>`+curveCard(A,B,'Бу ой','Ўтган ой')+kcalBars(A)+weightCard(A.s,A.e)+weeksTable(A)+slotTable(A,B)+trend12()+compareCard(A)+foodCard(A)+scatterCard(A)}
 function daysChart(A){const days=[];for(let t=A.s;t<A.e;t=addD(t,1))days.push(t);
   const f=days.map((t,i)=>{const v=fastOf(t);return v==null?null:{x:i,y:toU(v),tip:`${dLong(t)}\nНаҳорги: ${fv(v)} ${U()}`}});
   const p=days.map((t,i)=>{const v=peakOf(t);return v==null?null:{x:i,y:toU(v),tip:`${dLong(t)}\nОвқатдан кейин энг юқори: ${fv(v)} ${U()}`}});
@@ -691,7 +717,7 @@ function vSet(){const s=S.settings,perm='Notification'in window?Notification.per
   <label>🚶 Юришдан кейин қанд қанчагача тушса етарли?</label><input inputmode="decimal" value="${fvIn(s.walkTarget||5.6)}" onchange="setLim('walkTarget',this.value)">
   <label>🌅 Ҳар куни эрталаб наҳорги ўлчовни эслатиш</label><div class="row"><input type="time" value="${s.fastTime}" onchange="S.settings.fastTime=this.value;save()" style="flex:1"><button class="btn sm" onclick="icsFast()">📅 Календарга</button></div></div>`;
   h+=`<div class="card"><h3>🔥 Калория</h3><div class="g2"><div><label>Кунлик калория мақсади</label><input inputmode="numeric" value="${s.kcalGoal||''}" placeholder="масалан 2200" onchange="S.settings.kcalGoal=Math.max(0,Math.round(num(this.value)||0));save()"></div>
-  <div><label>Вазнингиз (кг)</label><input inputmode="decimal" value="${s.weight||''}" placeholder="масалан 85" onchange="S.settings.weight=Math.max(0,num(this.value)||0);save()"></div></div><div class="mut" style="font-size:13px;margin-top:6px">Вазн — спорт калориясини тахминий ҳисоблаш учун (браслет ёки соат бўлмаганда).</div></div>`;
+  <div><label>Вазнингиз, кг (охирги)</label><input inputmode="decimal" value="${s.weight||''}" placeholder="масалан 85" onchange="S.settings.weight=Math.max(0,num(this.value)||0);save()"></div></div><div class="mut" style="font-size:13px;margin-top:6px">Вазн — спорт калориясини тахминий ҳисоблаш учун (браслет ёки соат бўлмаганда).</div><label>⚖️ Вазн мақсади — ҳафтасига, кг</label><select onchange="S.settings.wGoal=+this.value;save()">${[[-0.5,'−0.5 (озиш)'],[-0.25,'−0.25 (секин озиш)'],[0,'0 (сақлаш)'],[0.25,'+0.25 (секин семириш)'],[0.3,'+0.3 (семириш)'],[0.5,'+0.5 (тез семириш)']].map(([v,n])=>`<option value="${v}"${(s.wGoal??0.3)==v?' selected':''}>${n}</option>`).join('')}</select></div></div>`;
   h+=`<div class="card"><h3>🥗 Таомлар рўйхати</h3><div class="mut" style="font-size:13px">Ҳар бир таомнинг <b>1 донаси ёки 1 порцияси</b> учун калория, углевод ва шакар. Овқат киритганда фақат сонини белгилайсиз — жамини илова ўзи ҳисоблайди. Бошланғич рақамлар тахминий: ўзингизникига тўғрилаб олинг.</div>${S.foods.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<div class="it" onclick="openFood('${f.id}')"><span class="i">🍽</span><div class="sp"><b>${esc(f.name)}</b><div class="mut">1 ${f.unit}: ${f.kcal} ккал · ${f.carbs} г углевод · ${f.sugar} г шакар</div></div><span class="mut">✏️</span></div>`).join('')}<button class="btn full" style="margin-top:10px" onclick="openFood()">＋ Таом қўшиш</button></div>`;
   h+=`<div class="card"><h3>💊 Дорилар</h3>${S.medList.map(m=>`<div class="it" style="cursor:default"><span class="i">💊</span><div class="sp"><b>${esc(m.name)}</b> <span class="mut">${esc(m.dose||'')}</span></div><button class="btn sm bad" onclick="delMedL('${m.id}')" aria-label="Ўчириш">🗑</button></div>`).join('')}
   <button class="btn full" style="margin-top:8px" onclick="openMedL()">＋ Рўйхатга дори қўшиш</button>${swi('dori','🔗 «Дори вақти» иловасидан олиш',doriInfo())}</div>`;
@@ -907,15 +933,16 @@ function xlsx(sheets){const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<
     ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${NS}package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml',H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
   return zip(f)}
-function exportXlsx(){if(!S.readings.length&&!S.meals.length)return toast('Ҳали маълумот йўқ');const u=U(),nv=v=>v==null||isNaN(v)?'':isMg()?Math.round(v*18):Math.round(v*10)/10,byT=(a,b)=>a.ts-b.ts;
+function exportXlsx(){if(!S.readings.length&&!S.meals.length&&!S.weights.length)return toast('Ҳали маълумот йўқ');const u=U(),nv=v=>v==null||isNaN(v)?'':isMg()?Math.round(v*18):Math.round(v*10)/10,byT=(a,b)=>a.ts-b.ts;
   const R=S.readings.slice().sort(byT),M=S.meals.slice().sort(byT),SP=S.sports.slice().sort(byT);
   const days=[...new Set([...R,...M,...SP].map(x=>dk(x.ts)).concat(Object.keys(S.burn)))].sort();
   const s1=[['Сана','Наҳорги ('+u+')','Ўртача','Энг юқори','Ўлчовлар','Мақсадда, %','Калория','Кунлик сарф','Баланс','Спорт, ккал','Спорт, дақ'],...days.map(k=>{const p=k.split('-').map(Number),s=new Date(p[0],p[1]-1,p[2]).getTime(),A=stats(s,addD(s,1));return[k,nv(fastOf(s)),nv(A.avg),nv(A.max),A.n||'',A.tir!=null?Math.round(A.tir):'',A.kIn||'',S.burn[k]||'',S.burn[k]&&A.kIn?A.kIn-S.burn[k]:'',A.kOut||'',A.sMin||'']})];
   const s2=[['Сана','Вақт','Қанд ('+u+')','Ўлчов','Ҳолат','Овқат','Восита','Изоҳ'],...R.map(r=>{const m=r.mealId&&getM(r.mealId);return[dk(r.ts),hm(r.ts),nv(r.v),TAGS[r.tag].l,STL[st(r.v,r.tag)][1],m?MEALT[m.type].n+' '+hm(m.ts):'',r.src==='cgm'?'Сенсор':'Глюкометр',r.note||'']})];
   const s3=[['Сана','Вақт','Тури','Таом','Калория','Углевод, г','Шакар, г','Одатий/Ноодатий','Олдин','30 дақ','1 соат','2 соат','3 соат','Кўтарилиш','Изоҳ'],...M.map(m=>{const c=curve(m);return[dk(m.ts),hm(m.ts),MEALT[m.type].n,m.name||'',m.kcal??'',m.carbs??'',m.sugar??'',m.unusual?'Ноодатий':'Одатий',nv(c.pre&&c.pre.v),nv(c.p30&&c.p30.v),nv(c.p60&&c.p60.v),nv(c.p120&&c.p120.v),nv(c.p180&&c.p180.v),nv(c.rise),m.note||'']})];
   const s4=[['Сана','Вақт','Тури','Давомийлик, дақ','Калория','Жадаллик','Олдин','Кейин','Фарқ','Изоҳ'],...SP.map(x=>{const rs=S.readings.filter(r=>r.sportId===x.id),a=rs.find(isSpPre),b=rs.find(isSpPost);return[dk(x.ts),hm(x.ts),(SPORTS[x.type]||SPORTS.other).n,x.dur??'',x.kcal??'',INT[x.inten||2].n,nv(a&&a.v),nv(b&&b.v),a&&b?nv(b.v-a.v):'',x.note||'']})];
+  const s6=[['Сана','Вақт','Вазн, кг','Изоҳ'],...wSorted().map(x=>[dk(x.ts),hm(x.ts),x.kg,x.note||''])];
   const s5=[['Сана','Вақт','Дори','Доза','Манба'],...medEvents(0,Date.now()+DAY).map(x=>[dk(x.ts),hm(x.ts),x.name,x.dose||'',x.src==='dori'?'«Дори вақти»':'Қўлда'])];
-  dl('qand-nazorati-'+dk(Date.now())+'.xlsx',xlsx([{name:'Кунлар',rows:s1},{name:'Қанд',rows:s2},{name:'Овқат',rows:s3},{name:'Спорт',rows:s4},{name:'Дори',rows:s5}]));toast('📊 Excel файл тайёр')}
+  dl('qand-nazorati-'+dk(Date.now())+'.xlsx',xlsx([{name:'Кунлар',rows:s1},{name:'Қанд',rows:s2},{name:'Овқат',rows:s3},{name:'Спорт',rows:s4},{name:'Дори',rows:s5},{name:'Вазн',rows:s6}]));toast('📊 Excel файл тайёр')}
 const icsD=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 function fold(line){const enc=new TextEncoder();let out='',cur='',n=0;for(const ch of line){const b=enc.encode(ch).length;if(n+b>73){out+=cur+'\r\n ';cur='';n=1}cur+=ch;n+=b}return out+cur}
@@ -941,6 +968,7 @@ function reportText(){const[s,e]=rangeOf(UI.sm,UI.sa),A=stats(s,e),B=stats(...pr
     else L.push(`Энергия (жами): истеъмол ${fk(A.kIn)} · сарф ${fk(A.burn)} ккал`,`Кунига ўртача: истеъмол ${fk(A.kInAvg)} · сарф ${fk(A.bAvg)}`+(A.balN?` · баланс ${sgn(A.bal)}`:''),...(A.balN?[`Жами баланс: ${sgn(A.balT)} ккал (${kgTxt(A.balT)})`]:[]))}
   if(A.SP.length)L.push(`Спорт: ${A.sDays} кун, ${A.sMin} дақиқа, ${fk(A.kOut)} ккал`);
   if(A.unusualN)L.push(`Ноодатий овқатлар: ${A.unusualN} та`);
+  {const W=inR(S.weights,s,e).sort((a,b)=>a.ts-b.ts);if(W.length>=2)L.push(`Вазн: ${r1(W[0].kg)} → ${r1(W[W.length-1].kg)} кг (${W[W.length-1].kg-W[0].kg>=0?'+':'−'}${Math.abs(W[W.length-1].kg-W[0].kg).toFixed(1)})`);else if(W.length)L.push(`Вазн: ${r1(W[0].kg)} кг`)}
   const e1=eA1c(A);if(UI.sm==='month'&&e1!=null)L.push(`Тахминий HbA1c: ${e1.toFixed(1)}% (ўлчовлардан ҳисобланган, фақат мўлжал)`);
   L.push('','«Қанд назорати» иловаси');return L.join('\n')}
 async function shareReport(){const t=reportText();try{if(navigator.share){await navigator.share({title:'Қанд ҳисоботи',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
