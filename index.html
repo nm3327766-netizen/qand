@@ -215,14 +215,15 @@ const TAGS={
 const TAG_GROUPS=[['fast','pre'],['p30','p60','p120','p180'],['spre','spost'],['bed','other']];
 const POST=['p30','p60','p120','p180'];
 const SLOT={30:'30 дақиқа',60:'1 соат',120:'2 соат',180:'3 соат'};
-const MEALT={b:{n:'Нонушта',i:'🍳'},l:{n:'Тушлик',i:'🍲'},d:{n:'Кечки овқат',i:'🍽'},s:{n:'Газак',i:'🍎'}};
+const MEALT={b:{n:'Нонушта',i:'🍳'},l:{n:'Тушлик',i:'🍲'},d:{n:'Кечки овқат',i:'🍽'},s:{n:'Газак',i:'🍎'},e:{n:'Кечки газак',i:'🥛'},w:{n:'Машқдан кейин',i:'💪'}};
+const PK=['b','s','l','w','e','d'];// рацион режасидаги овқат вақтлари, кун тартибида
 const SPORTS={walk:{n:'Юриш',i:'🚶',met:3.5},fwalk:{n:'Тез юриш',i:'👟',met:4.8},run:{n:'Югуриш',i:'🏃',met:9},bike:{n:'Велосипед',i:'🚴',met:7},swim:{n:'Сузиш',i:'🏊',met:7},gym:{n:'Куч машқлари',i:'🏋️',met:5},cardio:{n:'Кардио',i:'🫀',met:7},ball:{n:'Футбол',i:'⚽',met:7},yoga:{n:'Чўзилиш, йога',i:'🧘',met:2.5},other:{n:'Бошқа',i:'➕',met:4}};
 const INT={1:{n:'Енгил',k:.8},2:{n:'Ўртача',k:1},3:{n:'Юқори',k:1.25}};
 const C={blue:'#3987e5',orange:'#d95926',aqua:'#199e70',yellow:'#c98500',gray:'#5d6b88',grid:'#24304d',surf:'#131c2e',ok:'#22c55e',warn:'#f59e0b',bad:'#ef4444'};
 // Стандарт мақсадлар (ммоль/л): ADA тавсияси — овқатдан олдин 4.4–7.2, овқатдан кейин энг юқори <10.0
 const DEF_TG={fast:[4.4,7.2],pre:[4.4,7.2],p30:[3.9,10],p60:[3.9,10],p120:[3.9,10],p180:[3.9,7.8],spre:[3.9,10],spost:[3.9,10],bed:[4.4,10],other:[3.9,10]};
 
-function defSet(){return{unit:'mmol',src:'meter',remind:[30,60,180],tg:JSON.parse(JSON.stringify(DEF_TG)),low:3.9,vhigh:13.9,kcalGoal:0,weight:0,notif:true,sound:true,vibrate:true,fullAlert:true,dori:true,lastSport:'run',fastTime:'07:00',lastBackup:0,walkTarget:5.6,wGoal:0.3,nt:{...DEF_NT}}}
+function defSet(){return{unit:'mmol',src:'meter',remind:[30,60,180],tg:JSON.parse(JSON.stringify(DEF_TG)),low:3.9,vhigh:13.9,kcalGoal:0,weight:0,notif:true,sound:true,vibrate:true,fullAlert:true,dori:true,lastSport:'run',fastTime:'07:00',lastBackup:0,walkTarget:5.6,wGoal:0.3,trainDays:[1,3,5],nt:{...DEF_NT}}}
 const FUNITS=['дона','порция','коса','бўлак','стакан','чой қошиқ','ош қошиқ','қошиқ','100 г'],HALF=['порция','коса','стакан','100 г'];
 // Бошланғич рўйхат: [ном, бирлик, ккал, углевод г, шакар г, оқсил г, ёғ г, клетчатка г, сув мл, туз г, 1 бирлик неча грамм]
 // Оддий маҳсулотлар — USDA FoodData Central (SR Legacy) бўйича. Миллий таомлар — тахминий (рецептга қараб ±20%). Протеин — ON Gold Standard ёрлиғи (31 г скуп).
@@ -243,7 +244,7 @@ const DEF_FOODS=[
  ['Сув','стакан',0,0,0,0,0,0,250,0,250],
  ['Творог 5%','100 г',121,3,3,17,5,0,70,0.1,100],
  ['Қатиқ','стакан',122,9.3,9.3,6.9,6.5,0,176,0.23,200],
- ['Зардоб оқсили (1 скуп)','дона',116,1.6,1,24,1.5,0,0,0.2,31],
+ ['Зардоб оқсили (1 скуп)','дона',116,1.6,1,24,1.4,0.7,0,0.12,31],
  ['Ёнғоқ (ҳовуч 30 г)','порция',196,4.1,0.8,4.6,19.6,2,1,0,30],
  ['Писта (30 г)','порция',168,8.2,2.3,6,13.6,3.2,1,0,30],
  ['Гречка (қайнатилган)','порция',184,39.9,1.8,6.8,1.2,5.4,151,0,200],
@@ -277,7 +278,21 @@ const DEF_FOODS=[
  ['Қаҳва (шакарсиз)','стакан',2,0,0,0.3,0,0,240,0,240],
  ['Товуқ кўкраги (хом)','100 г',120,0,0,22.5,2.6,0,74,0.11,100],
  ['Гуруч (қуруқ)','100 г',360,79.3,0,6.6,0.6,1.4,13,0,100],
- ['Гречка (қуруқ)','100 г',346,75,0,11.7,2.7,10.3,8,0,100]];
+ ['Гречка (қуруқ)','100 г',346,75,0,11.7,2.7,10.3,8,0,100],
+ // Рацион ҳужжатидаги таомлар — 1 порция/коса/бўлак учун, масаллиқлар USDA бўйича; грамм — пишган ҳолда тахминий
+ ['Мош-переловка','порция',263,49.8,4.1,11,3.1,11.2,174,0.43,240],
+ ['Нўхат шўрва','коса',324,37.3,9.8,29.2,7.5,7.8,322,0.91,400],
+ ['Карам-сабзи салати (ёғ ва лимон билан)','порция',86,10.7,5.4,1.9,4.7,3.7,141,0.49,160],
+ ['Ясмиқ шўрва','коса',239,41.1,4.4,13.3,3.5,7.1,339,0.69,400],
+ ['Сабзавотли димлама','порция',309,30.2,11.6,26.6,10.6,7.5,349,0.81,420],
+ ['Лавлаги салати','порция',152,14,8.7,3.7,10.1,4.2,110,0.5,140],
+ ['Духовкада балиқ','порция',277,1.9,0.2,32.5,14.7,0.2,100,0.73,150],
+ ['Товуқ тўши, қайнатилган (140 г хом)','порция',168,0,0,31.5,3.7,0,68,0.41,105],
+ ['Сули бўтқаси (сут ва ёнғоқ билан)','порция',384,42.4,8,15.5,18.1,6.3,222,0.16,300],
+ ['Сузма 150 г','порция',146,6,6,13.5,7.5,0,122,0.13,150],
+ ['Жавдар нони (40 г)','бўлак',104,19.3,1.5,3.4,1.3,2.3,15,0.6,40]];
+const NEW5=["Мош-переловка", "Нўхат шўрва", "Карам-сабзи салати (ёғ ва лимон билан)", "Ясмиқ шўрва", "Сабзавотли димлама", "Лавлаги салати", "Духовкада балиқ", "Товуқ тўши, қайнатилган (140 г хом)", "Сули бўтқаси (сут ва ёнғоқ билан)", "Сузма 150 г", "Жавдар нони (40 г)"];
+const nk=s=>String(s||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^а-яёўқғҳa-z0-9%]+/g,' ').trim();// номни солиштириш учун
 // Таркиб маълумотномаси — 100 г учун [ккал,углевод,шакар,оқсил,ёғ,клетчатка,сув мл,туз г]. Номда калит сўз бўлса, калорияга қараб масштабланади.
 const REF=[[['қовурилган тухум','тухум қовур','қуймоқ','глазун','омлет'],[196,0.8,0.4,13.6,15,0,70,0.5]],
  [['шашлик','кабоб','кебаб'],[250,1,0.5,22,18,0,55,1.2]],
@@ -357,7 +372,7 @@ function autoNut(f){const r=refOf(f.name);if(!r)return false;const n=String(f.na
 const mkFood=(a,i)=>{const o={id:'f'+i,name:a[0],unit:a[1],n:0};FK.forEach((k,j)=>o[k]=a[2+j]);o.g=a[10]||0;return o};
 const NUT=[['kcal','Калория','ккал','min'],['prot','Оқсил','г','min'],['carbs','Углевод','г','aim'],['fat','Ёғ','г','aim'],['fib','Клетчатка','г','min'],['sugar','Шакар','г','max'],['water','Сув','мл','min'],['salt','Туз','г','max']];
 const DEF_NT={prot:125,carbs:220,fat:95,fib:35,sugar:25,water:2500,salt:5};
-function def(){return{v:1,readings:[],meals:[],sports:[],meds:[],tpl:[],medList:[],rem:[],weights:[],burn:{},foods:DEF_FOODS.map(mkFood),water:{},plans:{},settings:{...defSet(),foodsV:4}}}
+function def(){return{v:1,readings:[],meals:[],sports:[],meds:[],tpl:[],medList:[],rem:[],weights:[],burn:{},foods:DEF_FOODS.map(mkFood),water:{},plans:{},settings:{...defSet(),foodsV:5}}}
 function norm(d){const b=def(),o={...b,...d};o.settings={...b.settings,...(d.settings||{})};o.settings.tg={...b.settings.tg,...((d.settings||{}).tg||{})};
   ['readings','meals','sports','meds','tpl','medList','rem','foods','weights'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   if(!Array.isArray(o.settings.remind))o.settings.remind=[30,60,180];
@@ -372,7 +387,7 @@ function norm(d){const b=def(),o={...b,...d};o.settings={...b.settings,...(d.set
   if(!(d.settings&&d.settings.foodsV>=3)){const D=DEF_FOODS.map(mkFood);
     o.foods.forEach(f=>{const df=D.find(x=>x.name===f.name);if(df&&noX(f)){XK.forEach(k=>f[k]=df[k])}else if(noX(f))autoNut(f)});
     const own=o.foods.filter(f=>!/^n[23]f/.test(f.id)&&!D.some(x=>x.name===f.name)),W=n=>String(n).toLowerCase().split(/[^а-яёўқғҳa-z]+/).filter(w=>w.length>3),dupe=df=>{const r=refOf(df.name),dw=W(df.name);return r&&own.some(f=>refOf(f.name)===r&&W(f.name).some(w=>dw.includes(w)))};
-    const used=new Set();o.meals.forEach(m=>(m.items||[]).forEach(x=>used.add(x.fid)));Object.values(o.plans).forEach(P=>['b','l','d','s'].forEach(k=>((P&&P[k])||[]).forEach(x=>used.add(x.fid))));
+    const used=new Set();o.meals.forEach(m=>(m.items||[]).forEach(x=>used.add(x.fid)));Object.values(o.plans).forEach(P=>PK.forEach(k=>((P&&P[k])||[]).forEach(x=>used.add(x.fid))));
     o.foods=o.foods.filter(f=>!(/^n2f/.test(f.id)&&!(f.n>0)&&!used.has(f.id)&&dupe(f)));
     D.forEach(df=>{if(!o.foods.some(f=>f.name===df.name)&&!dupe(df))o.foods.push({...df,id:'n3'+df.id})});
     o.meals.forEach(m=>{if(!Array.isArray(m.items))return;let ch=false;m.items.forEach(x=>{if(!noX(x))return;const f=o.foods.find(y=>y.id===x.fid)||o.foods.find(y=>y.name===x.name);if(!f||noX(f))return;const sc=+f.kcal>0&&+x.kcal>0?x.kcal/f.kcal:1;XK.forEach(k=>x[k]=Math.round((+f[k]||0)*sc*100)/100);ch=true});
@@ -387,6 +402,12 @@ function norm(d){const b=def(),o={...b,...d};o.settings={...b.settings,...(d.set
     o.foods.forEach(f=>{if(f.auto&&/жигар|сузма|брынза|қаймоқ|туршак|қоқи|майиз/.test(String(f.name).toLowerCase())){XK.forEach(k=>f[k]=0);autoNut(f)}});
     D.forEach(df=>{if(NEW4.includes(df.name)&&!o.foods.some(f=>f.name===df.name))o.foods.push({...df,id:'n4'+df.id})});
     o.settings.foodsV=4}
+  if(!(d.settings&&d.settings.foodsV>=5)){const D=DEF_FOODS.map(mkFood),OLD5={'Зардоб оқсили (1 скуп)':['дона',116,1.6,1,24,1.5,0,0,0.2]};
+    // Протеин ёрлиқ бўйича аниқланди — фойдаланувчи ўзгартирмаган бўлса
+    o.foods.forEach(f=>{const ov=OLD5[f.name],df=ov&&D.find(x=>x.name===f.name);if(df&&f.unit===ov[0]&&FK.every((k,j)=>Math.abs((+f[k]||0)-(+ov[j+1]||0))<0.011)){FK.forEach(k=>f[k]=df[k]);f.g=df.g}});
+    // Рацион менюсидаги 11 таом — шу номли таом рўйхатда бўлса қўшилмайди
+    D.forEach(df=>{if(NEW5.includes(df.name)&&!o.foods.some(f=>nk(f.name)===nk(df.name)))o.foods.push({...df,id:'n5'+df.id})});
+    o.settings.foodsV=5}
   o.rem=o.rem.filter(r=>!r.done&&Date.now()-r.due<DAY);return o}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.readings))return norm(d)}catch(e){}return def()}
 let S=load();
@@ -669,7 +690,7 @@ function delWeight(){if(!confirm('Ўчирилсинми?'))return;S.weights=S.w
 /* ===== Озуқа моддалари ва рацион ===== */
 function ntOf(k){return k==='kcal'?(S.settings.kcalGoal||0):(+S.settings.nt[k]||0)}
 function dayNut(s,e){const t={};FK.forEach(k=>t[k]=0);inR(S.meals,s,e).forEach(m=>FK.forEach(k=>t[k]+=+m[k]||0));for(let d=sod(s);d<e;d=addD(d,1))t.water+=+S.water[dk(d)]||0;return t}
-const planItems=P=>P?['b','l','d','s'].flatMap(k=>P[k]||[]):[];
+const planItems=P=>P?PK.flatMap(k=>P[k]||[]):[];
 const nfmt=(k,v)=>k==='kcal'||k==='water'?fk(v):k==='salt'?(Math.round(v*10)/10).toString():String(Math.round(v));
 function nStat(k,v,T){const ty=NUT.find(x=>x[0]===k)[3];if(!T)return{ok:null};
   if(ty==='max')return v>T?{ok:false,d:v-T,t:'ортиқ'}:{ok:true};
@@ -695,32 +716,59 @@ function nutCard(s,today){const day=dk(s),E=dayNut(s,addD(s,1)),P=S.plans[day],P
   if(today)h+=`<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="addWater('${day}',250)">💧 +1 стакан сув</button>${S.water[day]?`<button class="btn sm" onclick="addWater('${day}',-250)">−</button><span class="mut" style="font-size:13px">${fk(S.water[day])} мл ичилди</span>`:''}</div>`;
   return h+`<button class="lnk" onclick="openPlan('${day}')">${PI.length?'✏️ Рационни ўзгартириш':'📋 Рационни режалаш'}</button></div>`}
 function addWater(day,ml){S.water[day]=Math.max(0,(+S.water[day]||0)+ml);if(!S.water[day])delete S.water[day];save();render()}
-function planCard(s){const day=dk(s),P=S.plans[day];if(!planItems(P).length)return`<div class="card"><h3>📋 Бугунги рацион</h3><div class="mut" style="font-size:13px">Эрталаб кун давомида нима ейишингизни режалаштиринг — илова оқсил, клетчатка, сув ва бошқа моддалар етарлими, кўрсатади.</div><button class="lnk" onclick="openPlan('${day}')">＋ Рацион тузиш</button></div>`;
-  const done=P.done||{};return`<div class="card"><h3>📋 Бугунги рацион</h3>${['b','l','d','s'].filter(k=>(P[k]||[]).length).map(k=>{const it=P[k],t=totI(it),ok=done[k]&&getM(done[k]);
+const MENU7=[
+ {b:[['Гречка (қайнатилган)',1],['Тухум (қайнатилган)',2],['Бодринг',1],['Помидор',1]],s:[['Олма',1],['Ёнғоқ (ҳовуч 30 г)',1]],l:[['Нўхат шўрва',1],['Жавдар нони (40 г)',1],['Карам-сабзи салати (ёғ ва лимон билан)',1],['Зайтун ёғи',0.5]],d:[['Товуқ оёқчаси (терили)',2],['Мош-переловка',1.5],['Помидор',1],['Зайтун ёғи',0.5]],e:[['Зардоб оқсили (1 скуп)',1],['Нон (1/4 та)',1]]},
+ {b:[['Сули бўтқаси (сут ва ёнғоқ билан)',1],['Тухум (қайнатилган)',1]],s:[['Анор',0.5],['Бодом (30 г)',1]],l:[['Товуқ оёқчаси (терили)',2],['Мош-переловка',1],['Карам-сабзи салати (ёғ ва лимон билан)',1],['Зайтун ёғи',1]],d:[['Нўхат шўрва',1],['Нон (1/4 та)',1],['Бодринг',1]],e:[['Зардоб оқсили (1 скуп)',1],['Нок',1]]},
+ {b:[['Гречка (қайнатилган)',1.5],['Тухум (қайнатилган)',2],['Бодринг',1],['Помидор',1]],s:[['Мандарин',2],['Ёнғоқ (ҳовуч 30 г)',1]],l:[['Нўхат шўрва',1],['Жавдар нони (40 г)',1],['Карам-сабзи салати (ёғ ва лимон билан)',1],['Зайтун ёғи',1]],d:[['Товуқ оёқчаси (терили)',2],['Мош-переловка',1.5],['Бодринг',1]],e:[['Зардоб оқсили (1 скуп)',1],['Олма',1]]},
+ {b:[['Сули бўтқаси (сут ва ёнғоқ билан)',1],['Тухум (қайнатилган)',1]],s:[['Олма',1],['Мандарин',1],['Бодом (30 г)',1]],l:[['Ясмиқ шўрва',1],['Товуқ тўши, қайнатилган (140 г хом)',1],['Нон (1/4 та)',1],['Зайтун ёғи',1]],d:[['Сабзавотли димлама',1],['Лавлаги салати',1],['Гречка (қайнатилган)',0.5]],e:[['Зардоб оқсили (1 скуп)',1],['Нок',1]]},
+ {b:[['Творог 5%',1.5],['Жавдар нони (40 г)',1],['Тухум (қайнатилган)',1],['Помидор',1]],s:[['Нок',1],['Ёнғоқ (ҳовуч 30 г)',1]],l:[['Сабзавотли димлама',1],['Нон (1/4 та)',1],['Бодринг',1],['Помидор',1],['Зайтун ёғи',0.5]],d:[['Духовкада балиқ',1],['Гречка (қайнатилган)',1.5],['Лавлаги салати',1],['Помидор',1]],e:[['Зардоб оқсили (1 скуп)',1],['Нон (1/4 та)',1]]},
+ {b:[['Сули бўтқаси (сут ва ёнғоқ билан)',1],['Тухум (қайнатилган)',1]],s:[['Мандарин',2],['Бодом (30 г)',1]],l:[['Ясмиқ шўрва',1],['Товуқ тўши, қайнатилган (140 г хом)',1],['Нон (1/4 та)',1],['Зайтун ёғи',0.5]],d:[['Духовкада балиқ',1],['Гречка (қайнатилган)',1.5],['Лавлаги салати',1]],e:[['Зардоб оқсили (1 скуп)',1],['Олма',1]]},
+ {b:[['Гречка (қайнатилган)',1.5],['Тухум (қайнатилган)',2],['Бодринг',1],['Помидор',1]],s:[['Олма',1],['Ёнғоқ (ҳовуч 30 г)',1]],l:[['Сабзавотли димлама',1],['Нон (1/4 та)',1],['Бодринг',1],['Зайтун ёғи',0.5]],d:[['Товуқ оёқчаси (терили)',2],['Мош-переловка',1],['Карам-сабзи салати (ёғ ва лимон билан)',1],['Зайтун ёғи',1]],e:[['Зардоб оқсили (1 скуп)',1],['Нок',1]]}];
+const MENU_TR=[['Қатиқ',1],['Нок',1]];
+
+// Ҳужжатдаги менюни иловадаги таомга улаш: аввал аниқ ном, кейин қавссиз ном; протеин — энг кўп ишлатилган протеин таоми
+function findF(n){const L=S.foods;if(/оқсил|протеин/i.test(n)){const c=L.filter(x=>/протеин|протейн|зардоб оқсил|whey/i.test(x.name)&&+x.kcal>0);if(c.length)return c.sort((a,b)=>(b.n||0)-(a.n||0)||(b.name===n)-(a.name===n))[0]}
+  return L.find(x=>x.name===n)||L.find(x=>nk(x.name)===nk(n))||null}
+function menuPlan(n,tr){const M=MENU7[n-1]||{},P={},miss=[];
+  PK.forEach(k=>{P[k]=[];(k==='w'?(tr?MENU_TR:[]):(M[k]||[])).forEach(([nm,q])=>{const f=findF(nm);if(!f){miss.push(nm);return}const it=P[k].find(x=>x.fid===f.id);if(it)it.q=Math.round((it.q+q)*100)/100;else P[k].push(itemOf(f,q))})});
+  return{P,miss:[...new Set(miss)]}}
+function menuSug(day){const k=Object.keys(S.plans).filter(x=>x<day&&S.plans[x]&&S.plans[x].menu).sort().pop();return k?S.plans[k].menu%7+1:1}
+const isTrain=day=>(S.settings.trainDays||[]).includes(new Date(day+'T12:00').getDay());
+function planQuick(day){const n=menuSug(day),tr=isTrain(day),r=menuPlan(n,tr);if(!planItems(r.P).length){toast('Меню таомлари рўйхатда топилмади');return}
+  S.plans[day]={...r.P,done:{},menu:n,tr};save();render();toast(`📅 ${n}-кун менюси қўйилди${tr?' · 💪 машқ куни':''}`+(r.miss.length?` · рўйхатда йўқ: ${r.miss.join(', ')}`:''))}
+function planCard(s){const day=dk(s),P=S.plans[day];if(!planItems(P).length){const n=menuSug(day),tr=isTrain(day);return`<div class="card"><h3>📋 Бугунги рацион</h3><div class="mut" style="font-size:13px">Эрталаб кун давомида нима ейишингизни режалаштиринг — илова оқсил, клетчатка, сув ва бошқа моддалар етарлими, кўрсатади.</div><button class="btn p full" style="margin-top:10px" onclick="planQuick('${day}')">📅 ${n}-кун менюсини қўйиш${tr?' · 💪 машқ куни':''}</button><button class="lnk" onclick="openPlan('${day}')">＋ Рацион тузиш</button></div>`}
+  const done=P.done||{};return`<div class="card"><h3>📋 Бугунги рацион${P.menu?` <span class="mut" style="font-size:13px;font-weight:400">· ${P.menu}-кун${P.tr?' · 💪 машқ куни':''}</span>`:''}</h3>${PK.filter(k=>(P[k]||[]).length).map(k=>{const it=P[k],t=totI(it),ok=done[k]&&getM(done[k]);
     return`<div class="it" style="cursor:default"><span class="i">${MEALT[k].i}</span><div class="sp"><b>${MEALT[k].n}</b> <span class="mut">${fk(t.kcal)} ккал · О ${Math.round(t.prot)} г</span><div class="mut" style="font-size:13px">${it.map(x=>esc(x.name)+(x.q!==1?' ×'+x.q:'')).join(', ')}</div></div>${ok?`<span style="color:${C.ok};font-size:13px">✔ ейилди</span>`:`<button class="btn sm p" onclick="eatPlan('${day}','${k}')">✅ Едим</button>`}</div>`}).join('')}
     <button class="lnk" onclick="openPlan('${day}')">✏️ Рационни ўзгартириш</button></div>`}
 function eatPlan(day,k){const P=S.plans[day];if(!P||!(P[k]||[]).length)return;openMeal(null,{type:k,items:P[k],plan:{day,sec:k}})}
-function planAdd(day,fid){const f=S.foods.find(x=>x.id===fid);if(!f)return;if(sheetOpen&&F.k==='p'){pAdd(fid);return}const P=S.plans[day]||(S.plans[day]={b:[],l:[],d:[],s:[]});P.s=P.s||[];const it=P.s.find(x=>x.fid===fid);if(it)it.q+=1;else P.s.push(itemOf(f,1));save();render();toast('＋ '+f.name+' газакка қўшилди')}
-function openPlan(day){const P=S.plans[day],y=S.plans[dk(addD(new Date(day+'T12:00').getTime(),-1))];
-  F={k:'p',day,sec:mealByTime(Date.now()),P:{b:[],l:[],d:[],s:[]}};['b','l','d','s'].forEach(k=>F.P[k]=((P&&P[k])||[]).map(x=>({...x})));if(!planItems(P).length&&new Date().getHours()<11)F.sec='b';
-  const tpl=Object.keys(S.plans).filter(k=>k<day&&planItems(S.plans[k]).length).sort().pop();
+function planAdd(day,fid){const f=S.foods.find(x=>x.id===fid);if(!f)return;if(sheetOpen&&F.k==='p'){pAdd(fid);return}const P=S.plans[day]||(S.plans[day]={b:[],l:[],d:[],s:[],e:[],w:[]});P.s=P.s||[];const it=P.s.find(x=>x.fid===fid);if(it)it.q+=1;else P.s.push(itemOf(f,1));save();render();toast('＋ '+f.name+' газакка қўшилди')}
+function openPlan(day){const P=S.plans[day];
+  F={k:'p',day,sec:mealByTime(Date.now()),P:{},menu:(P&&P.menu)||0,tr:!!(P&&P.tr)};PK.forEach(k=>F.P[k]=((P&&P[k])||[]).map(x=>({...x})));if(!planItems(P).length&&new Date().getHours()<11)F.sec='b';
+  const tpl=Object.keys(S.plans).filter(k=>k<day&&planItems(S.plans[k]).length).sort().pop(),sug=menuSug(day);
   openSheet(`<h2>📋 Рацион режаси</h2><div class="mut" style="font-size:13px">${dLong(new Date(day+'T12:00').getTime())} · таомни босинг — танланган овқат вақтига қўшилади</div>
   <div id="p_mini" class="pmini"></div>
-  <label>Қайси овқатга?</label><div class="chips" id="p_sec">${Object.entries(MEALT).map(([k,o])=>`<button class="chip${F.sec===k?' on':''}" data-v="${k}" onclick="F.sec='${k}';selChip('#p_sec','${k}')">${o.i} ${o.n}</button>`).join('')}</div>
+  <label>📅 Менюдан тўлдириш <span class="mut" style="font-weight:400">· навбатдагиси ${sug}-кун</span></label><div class="chips" id="p_menu">${[1,2,3,4,5,6,7].map(n=>`<button class="chip${F.menu===n?' on':''}" data-v="${n}" onclick="pMenu(${n})">${n}-кун</button>`).join('')}</div>
+  <div class="chips" style="margin-top:6px"><button class="chip${F.tr?' on':''}" id="p_tr" onclick="pTrain()">💪 Машқ куни: қатиқ + нок</button></div>
+  <label>Қайси овқатга?</label><div class="chips" id="p_sec">${PK.map(k=>`<button class="chip${F.sec===k?' on':''}" data-v="${k}" onclick="F.sec='${k}';selChip('#p_sec','${k}')">${MEALT[k].i} ${MEALT[k].n}</button>`).join('')}</div>
   <label>Таомлар</label><div class="chips" id="p_fc">${S.foods.slice().sort((a,b)=>(b.n||0)-(a.n||0)||a.name.localeCompare(b.name)).map(f=>`<button class="chip" onclick="pAdd('${f.id}')">${esc(f.name)}</button>`).join('')}</div>
   <div id="p_items"></div>
   <div id="p_tot" class="nf" style="display:block;margin-top:12px"></div>
   ${tpl&&!planItems(P).length?`<button class="lnk" onclick="pCopy('${tpl}')">📄 ${shortD(new Date(tpl+'T12:00').getTime())} рационидан нусха олиш</button>`:''}
   <div class="mut" style="font-size:12px;margin-top:8px">Рўйхатда йўқ таомни ⚙️ Созлама → «🥗 Таомлар рўйхати»дан қўшинг.</div>
   ${btns('savePlan',planItems(P).length?'delPlan':'')}`);drawPlan()}
+function pMenu(n){if(planItems(F.P).length&&!confirm(`Рациондаги таомлар ${n}-кун менюси билан алмаштирилсинми?`))return;
+  if(!F.menu&&!planItems(F.P).length)F.tr=isTrain(F.day);
+  const r=menuPlan(n,F.tr);PK.forEach(k=>F.P[k]=r.P[k]);F.menu=n;selChip('#p_menu',n);const b=$('#p_tr');if(b)b.classList.toggle('on',F.tr);drawPlan();
+  toast(`📅 ${n}-кун менюси`+(r.miss.length?` · рўйхатда йўқ: ${r.miss.join(', ')}`:''))}
+function pTrain(){F.tr=!F.tr;$('#p_tr').classList.toggle('on',F.tr);F.P.w=F.tr?menuPlan(0,true).P.w:[];drawPlan()}
 function pAdd(fid){const f=S.foods.find(x=>x.id===fid);if(!f)return;const L=F.P[F.sec],it=L.find(x=>x.fid===fid);if(it)it.q=Math.round((it.q+1)*100)/100;else L.push(itemOf(f,1));drawPlan()}
 function pQ(k,i,d){const x=F.P[k][i];if(!x)return;x.q=Math.round((x.q+d*(HALF.includes(x.unit)?.5:1))*100)/100;if(x.q<=0)F.P[k].splice(i,1);drawPlan()}
 function pSetQ(k,i,v){const q=num(v);if(isFinite(q)&&q>0)F.P[k][i].q=q;else F.P[k].splice(i,1);drawPlan()}
-function pCopy(d){const P=S.plans[d];['b','l','d','s'].forEach(k=>F.P[k]=((P&&P[k])||[]).map(x=>({...x})));drawPlan();toast('📄 Нусха олинди')}
+function pCopy(d){const P=S.plans[d];PK.forEach(k=>F.P[k]=((P&&P[k])||[]).map(x=>({...x})));F.menu=(P&&P.menu)||0;F.tr=!!(P&&P.tr);selChip('#p_menu',F.menu);const b=$('#p_tr');if(b)b.classList.toggle('on',F.tr);drawPlan();toast('📄 Нусха олинди')}
 function drawPlan(){const el=$('#p_items');if(!el)return;const all=planItems(F.P),t=totI(all);t.water+=+S.water[F.day]||0;
-  el.innerHTML=['b','l','d','s'].filter(k=>F.P[k].length).map(k=>`<div style="margin-top:10px;font-weight:600">${MEALT[k].i} ${MEALT[k].n} <span class="mut" style="font-weight:400;font-size:13px">${fk(totI(F.P[k]).kcal)} ккал</span></div>`+F.P[k].map((x,i)=>`<div class="fi"><div class="sp"><b>${esc(x.name)}</b><div class="mut" style="font-size:12px">${nutLine(x,x.q)}</div></div><button class="btn sm" onclick="pQ('${k}',${i},-1)">−</button><input class="fq" inputmode="decimal" value="${x.q}" onchange="pSetQ('${k}',${i},this.value)"><button class="btn sm" onclick="pQ('${k}',${i},1)">＋</button><span class="mut" style="font-size:12px;min-width:40px">${x.unit}${gQty(x)}</span></div>`).join('')).join('');
+  el.innerHTML=PK.filter(k=>(F.P[k]||[]).length).map(k=>`<div style="margin-top:10px;font-weight:600">${MEALT[k].i} ${MEALT[k].n} <span class="mut" style="font-weight:400;font-size:13px">${fk(totI(F.P[k]).kcal)} ккал</span></div>`+F.P[k].map((x,i)=>`<div class="fi"><div class="sp"><b>${esc(x.name)}</b><div class="mut" style="font-size:12px">${nutLine(x,x.q)}</div></div><button class="btn sm" onclick="pQ('${k}',${i},-1)">−</button><input class="fq" inputmode="decimal" value="${x.q}" onchange="pSetQ('${k}',${i},this.value)"><button class="btn sm" onclick="pQ('${k}',${i},1)">＋</button><span class="mut" style="font-size:12px;min-width:40px">${x.unit}${gQty(x)}</span></div>`).join('')).join('');
   const G=gaps(t);$('#p_mini').innerHTML=all.length?`<b>${fk(t.kcal)}</b>/${fk(ntOf('kcal'))} ккал · О <b>${Math.round(t.prot)}</b>/${ntOf('prot')} · К <b>${Math.round(t.fib)}</b>/${ntOf('fib')} · У <b>${Math.round(t.carbs)}</b> · Ш <b>${Math.round(t.sugar)}</b>${G.length?` · <span style="color:${C.warn}">${G.length} та модда етарли эмас ↓</span>`:` · <span style="color:${C.ok}">✅</span>`}`:'<span class="mut">Таом танланг — жами шу ерда кўринади</span>';$('#p_tot').innerHTML=(all.length?NUT.map(([k])=>nRow(k,t[k],null)).join(''):'<div class="mut">Ҳали таом танланмаган.</div>')+(all.length?`<div style="font-size:13px;margin-top:8px">${G.length?G.map(g=>`<span style="color:${g.t==='ortiq'||g.t==='ортиқ'?C.bad:C.warn}">${gapTxt(g)}</span>`).join(' · '):`<span style="color:${C.ok}">✅ Барча моддалар нормада</span>`}</div>`+suggest(t,F.day):'')}
-function savePlan(){const P={b:F.P.b,l:F.P.l,d:F.P.d,s:F.P.s,done:(S.plans[F.day]&&S.plans[F.day].done)||{}};if(planItems(P).length)S.plans[F.day]=P;else delete S.plans[F.day];save();closeSheet();render();toast('✅ Рацион сақланди')}
+function savePlan(){const P={done:(S.plans[F.day]&&S.plans[F.day].done)||{},menu:F.menu||0,tr:!!F.tr};PK.forEach(k=>P[k]=F.P[k]||[]);if(planItems(P).length)S.plans[F.day]=P;else delete S.plans[F.day];save();closeSheet();render();toast('✅ Рацион сақланди')}
 function delPlan(){if(!confirm('Режа ўчирилсинми?'))return;delete S.plans[F.day];save();closeSheet();render()}
 function nutAvgCard(A){const days={};A.M.filter(m=>m.items!=null).forEach(m=>{(days[dk(m.ts)]=days[dk(m.ts)]||[]).push(m)});const ks=Object.keys(days);if(!ks.length)return'';
   const av={};FK.forEach(k=>av[k]=sum(ks.map(d=>sum(days[d].map(m=>+m[k]||0))+(+S.water[d]||0)*(k==='water'?1:0)))/ks.length);
@@ -933,7 +981,8 @@ function vSet(){const s=S.settings,perm='Notification'in window?Notification.per
   <label>🚶 Юришдан кейин қанд қанчагача тушса етарли?</label><input inputmode="decimal" value="${fvIn(s.walkTarget||5.6)}" onchange="setLim('walkTarget',this.value)">
   <label>🌅 Ҳар куни эрталаб наҳорги ўлчовни эслатиш</label><div class="row"><input type="time" value="${s.fastTime}" onchange="S.settings.fastTime=this.value;save()" style="flex:1"><button class="btn sm" onclick="icsFast()">📅 Календарга</button></div></div>`;
   h+=`<div class="card"><h3>🔥 Калория</h3><div class="g2"><div><label>Кунлик калория мақсади</label><input inputmode="numeric" value="${s.kcalGoal||''}" placeholder="масалан 2200" onchange="S.settings.kcalGoal=Math.max(0,Math.round(num(this.value)||0));save()"></div>
-  <div><label>Вазнингиз, кг (охирги)</label><input inputmode="decimal" value="${s.weight||''}" placeholder="масалан 85" onchange="S.settings.weight=Math.max(0,num(this.value)||0);save()"></div></div><div class="mut" style="font-size:13px;margin-top:6px">Вазн — спорт калориясини тахминий ҳисоблаш учун (браслет ёки соат бўлмаганда).</div><label>⚖️ Вазн мақсади — ҳафтасига, кг</label><select onchange="S.settings.wGoal=+this.value;save()">${[[-0.5,'−0.5 (озиш)'],[-0.25,'−0.25 (секин озиш)'],[0,'0 (сақлаш)'],[0.25,'+0.25 (секин семириш)'],[0.3,'+0.3 (семириш)'],[0.5,'+0.5 (тез семириш)']].map(([v,n])=>`<option value="${v}"${(s.wGoal??0.3)==v?' selected':''}>${n}</option>`).join('')}</select></div></div>`;
+  <div><label>Вазнингиз, кг (охирги)</label><input inputmode="decimal" value="${s.weight||''}" placeholder="масалан 85" onchange="S.settings.weight=Math.max(0,num(this.value)||0);save()"></div></div><div class="mut" style="font-size:13px;margin-top:6px">Вазн — спорт калориясини тахминий ҳисоблаш учун (браслет ёки соат бўлмаганда).</div><label>⚖️ Вазн мақсади — ҳафтасига, кг</label><select onchange="S.settings.wGoal=+this.value;save()">${[[-0.5,'−0.5 (озиш)'],[-0.25,'−0.25 (секин озиш)'],[0,'0 (сақлаш)'],[0.25,'+0.25 (секин семириш)'],[0.3,'+0.3 (семириш)'],[0.5,'+0.5 (тез семириш)']].map(([v,n])=>`<option value="${v}"${(s.wGoal??0.3)==v?' selected':''}>${n}</option>`).join('')}</select>
+  <label>💪 Машқ кунлари</label><div class="chips">${[[1,'Ду'],[2,'Се'],[3,'Чо'],[4,'Па'],[5,'Жу'],[6,'Ша'],[0,'Як']].map(([v,n])=>`<button class="chip${(s.trainDays||[]).includes(v)?' on':''}" onclick="togTD(${v},this)">${n}</button>`).join('')}</div><div class="mut" style="font-size:13px;margin-top:6px">Шу кунлари рацион менюсига «💪 Машқдан кейин» газаги (қатиқ + нок) ўзи қўшилади.</div></div></div>`;
   h+=`<div class="card"><h3>🎯 Кунлик норма (озуқа моддалари)</h3><div class="mut" style="font-size:13px">Калория мақсади юқоридаги «🔥 Калория» бўлимида. Шакар ва туз — «кўпи билан», қолганлари — «камида / атрофида».</div><div class="g3">${NUT.slice(1).map(([k,l,u])=>`<div><label>${l}, ${u}</label><input inputmode="decimal" value="${s.nt[k]}" onchange="const v=num(this.value);if(isFinite(v)&&v>=0){S.settings.nt.${k}=v;save()}"></div>`).join('')}</div><button class="lnk" onclick="S.settings.nt={...DEF_NT};save();render();toast('Тавсия этилган норма қўйилди')">↺ Тавсия этилганни қўйиш</button></div>`;
   h+=`<div class="card"><h3>🥗 Таомлар рўйхати</h3><div class="mut" style="font-size:13px">Ҳар бир таомнинг <b>1 донаси ёки 1 порцияси</b> учун калория, углевод, шакар, оқсил, ёғ, клетчатка, сув ва туз. Овқат киритганда фақат сонини белгилайсиз — жамини илова ўзи ҳисоблайди. Қавсда — 1 бирлик неча грамм деб олингани. Порциянгиз бошқача бўлса, таомни очиб граммни ўзгартиринг — рақамлар ўзи қайта ҳисобланади. Оддий маҳсулотлар USDA бўйича; миллий таомлар тахминий (±20%).</div>${S.foods.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<div class="it" onclick="openFood('${f.id}')"><span class="i">🍽</span><div class="sp"><b>${esc(f.name)}</b><div class="mut" style="font-size:13px">1 ${f.unit}${gTxt(f)}: ${nutLine(f,1)}${f.auto?' <i>(≈ тахминий)</i>':''}${needX(f)?` <span style="color:${C.warn}">⚠️ таркиби йўқ</span>`:''}</div></div><span class="mut">✏️</span></div>`).join('')}<button class="btn full" style="margin-top:10px" onclick="openFood()">＋ Таом қўшиш</button>${S.foods.some(needX)?`<button class="btn full" style="margin-top:8px" onclick="fillAll()">🔄 Таркиби йўқларни автомат тўлдириш</button>`:''}</div>`;
   h+=`<div class="card"><h3>💊 Дорилар</h3>${S.medList.map(m=>`<div class="it" style="cursor:default"><span class="i">💊</span><div class="sp"><b>${esc(m.name)}</b> <span class="mut">${esc(m.dose||'')}</span></div><button class="btn sm bad" onclick="delMedL('${m.id}')" aria-label="Ўчириш">🗑</button></div>`).join('')}
@@ -953,6 +1002,7 @@ let sheetOpen=false,ignorePop=0;
 function openSheet(html){$('#sheet').innerHTML=html;$('#mdl').classList.add('on');$('#sheet').scrollTop=0;if(!sheetOpen){sheetOpen=true;history.pushState({qs:1},'')}}
 function closeSheet(){if(!sheetOpen)return;sheetOpen=false;$('#mdl').classList.remove('on');if(history.state&&history.state.qs){ignorePop++;history.back()}}
 addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(sheetOpen){sheetOpen=false;$('#mdl').classList.remove('on')}});
+function togTD(v,el){const a=(S.settings.trainDays||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);S.settings.trainDays=a;save();if(el)el.classList.toggle('on',i<0)}
 function selChip(sel,v){document.querySelectorAll(sel+' .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===String(v)))}
 const btns=(fn,del)=>`<div class="g2" style="margin-top:18px"><button class="btn" onclick="closeSheet()">Бекор</button><button class="btn p" onclick="${fn}()">💾 Сақлаш</button></div>${del?`<button class="btn bad full" style="margin-top:10px" onclick="${del}()">🗑 Ўчириш</button>`:''}`;
 
